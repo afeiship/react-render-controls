@@ -1,0 +1,154 @@
+# RenderMatch
+
+用 `value` 在 `items` 中查找命中位置，再渲染相同位置的子节点。`items` 的每一项可以是单个字符串，也可以是字符串数组（多个值共用同一个子节点）。
+
+未命中，或子节点数量不够时返回 `null`；开发环境下会打印告警。
+
+## 基础用法：状态切换
+
+```jsx preview
+import { useState } from 'react';
+import { RenderMatch } from '@jswork/react-render-controls';
+
+const statuses = ['idle', 'loading', 'success', 'error'];
+
+export default () => {
+  const [status, setStatus] = useState('idle');
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="mb-4 flex flex-wrap gap-2">
+        {statuses.map((item) => (
+          <button
+            key={item}
+            type="button"
+            className={
+              status === item
+                ? 'rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white'
+                : 'rounded-lg bg-slate-100 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200'
+            }
+            onClick={() => setStatus(item)}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
+      <RenderMatch value={status} items={statuses}>
+        <div className="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-600">空闲，等待开始</div>
+        <div className="rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-700">加载中…</div>
+        <div className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">加载成功</div>
+        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">加载失败</div>
+      </RenderMatch>
+    </div>
+  );
+};
+```
+
+## 多个值映射到同一个子节点
+
+把相关的状态放进数组即可。下面 `idle` 与 `loading` 共用第一个子节点。
+
+```jsx preview
+import { useState } from 'react';
+import { RenderMatch } from '@jswork/react-render-controls';
+
+export default () => {
+  const [status, setStatus] = useState('idle');
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="mb-4 flex flex-wrap gap-2">
+        {['idle', 'loading', 'success', 'error', 'failed'].map((item) => (
+          <button
+            key={item}
+            type="button"
+            className={
+              status === item
+                ? 'rounded-lg bg-purple-600 px-3 py-1.5 text-sm font-medium text-white'
+                : 'rounded-lg bg-slate-100 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200'
+            }
+            onClick={() => setStatus(item)}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
+      <RenderMatch
+        value={status}
+        items={[['idle', 'loading'], 'success', ['error', 'failed']]}
+      >
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          等待中：{status}
+        </div>
+        <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+          已完成
+        </div>
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          失败：{status}
+        </div>
+      </RenderMatch>
+    </div>
+  );
+};
+```
+
+## 实际场景：订单状态
+
+状态值通常来自后端，`items` 的顺序就是 UI 的顺序。
+
+```jsx preview
+import { useState } from 'react';
+import { RenderMatch } from '@jswork/react-render-controls';
+
+const orderStatuses = ['created', 'paid', 'shipped', 'delivered'];
+
+export default () => {
+  const [status, setStatus] = useState('created');
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="mb-4 flex flex-wrap gap-2">
+        {orderStatuses.map((item) => (
+          <button
+            key={item}
+            type="button"
+            className={
+              status === item
+                ? 'rounded-lg bg-green-600 px-3 py-1.5 text-sm font-medium text-white'
+                : 'rounded-lg bg-slate-100 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200'
+            }
+            onClick={() => setStatus(item)}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
+      <RenderMatch value={status} items={orderStatuses}>
+        <div className="rounded-r-lg border-l-4 border-blue-500 bg-slate-50 p-3">
+          <p className="text-sm font-semibold text-slate-800">订单已创建</p>
+          <p className="mt-1 text-xs text-slate-500">等待付款</p>
+        </div>
+        <div className="rounded-r-lg border-l-4 border-amber-500 bg-slate-50 p-3">
+          <p className="text-sm font-semibold text-slate-800">付款成功</p>
+          <p className="mt-1 text-xs text-slate-500">正在备货</p>
+        </div>
+        <div className="rounded-r-lg border-l-4 border-purple-500 bg-slate-50 p-3">
+          <p className="text-sm font-semibold text-slate-800">已发货</p>
+          <p className="mt-1 text-xs text-slate-500">包裹运输中</p>
+        </div>
+        <div className="rounded-r-lg border-l-4 border-green-500 bg-slate-50 p-3">
+          <p className="text-sm font-semibold text-slate-800">已送达</p>
+          <p className="mt-1 text-xs text-slate-500">感谢购买</p>
+        </div>
+      </RenderMatch>
+    </div>
+  );
+};
+```
+
+## API
+
+<API moduleName="RenderMatch" />

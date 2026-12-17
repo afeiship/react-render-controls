@@ -1,0 +1,80 @@
+---
+title: 介绍
+---
+
+# react-render-controls
+
+一组无 UI、无样式的 React 渲染控制组件：把条件判断、模式匹配、多分支切换写成声明式组件，而不是散落在 JSX 里的三元表达式。
+
+```jsx preview
+import { useState } from 'react';
+import { RenderIf } from '@jswork/react-render-controls';
+
+export default () => {
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <button
+        type="button"
+        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+        onClick={() => setLoggedIn(!loggedIn)}
+      >
+        {loggedIn ? '退出登录' : '登录'}
+      </button>
+
+      <div className="mt-4">
+        <RenderIf when={loggedIn}>
+          <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+            已登录：这里只会在 when 为真时渲染
+          </div>
+          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            未登录：第二个子节点就是 else 分支
+          </div>
+        </RenderIf>
+      </div>
+    </div>
+  );
+};
+```
+
+## 特点
+
+- **零 UI**：组件只做条件判断，不产出任何包装元素，也不带样式
+- **SSR 友好**：不依赖浏览器 API；开发期告警在构建时会被剔除
+- **类型安全**：TypeScript 类型随包发布，命中的子节点与条件按位置对应
+- **可 tree-shake**：每个组件独立成模块，只引入用到的部分
+
+## 安装
+
+```bash
+pnpm add @jswork/react-render-controls
+```
+
+## 使用
+
+```tsx
+import { RenderIf, RenderMatch, RenderSwitch } from '@jswork/react-render-controls';
+
+<RenderIf when={isLoggedIn}>
+  <Dashboard />
+  <Login />
+</RenderIf>;
+```
+
+## 三个组件
+
+| 组件 | 适用场景 |
+| --- | --- |
+| `RenderIf` | 单个真假条件，或 if/else 两分支 |
+| `RenderMatch` | 用字符串值匹配一组状态，支持多个值映射到同一子节点 |
+| `RenderSwitch` | 多个布尔条件并存，支持只取首命中或渲染全部命中，并提供兜底 |
+
+## 命令
+
+```bash
+pnpm dev         # 文档站，默认 http://localhost:4321/
+pnpm test        # 跑测试
+pnpm build       # 构建库到 dist/
+pnpm docs:build  # 构建静态文档站到 doc_build/
+```

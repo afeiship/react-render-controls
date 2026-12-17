@@ -1,0 +1,18 @@
+[
+  "index",
+  {
+    "type": "file",
+    "name": "render-if",
+    "label": "RenderIf"
+  },
+  {
+    "type": "file",
+    "name": "render-match",
+    "label": "RenderMatch"
+  },
+  {
+    "type": "file",
+    "name": "render-switch",
+    "label": "RenderSwitch"
+  }
+]

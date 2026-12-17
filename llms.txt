@@ -1,74 +1,36 @@
 # React Render Controls
 
-> React Render Controls is a lightweight, headless React component library for declarative conditional rendering and pattern matching. SSR-friendly, zero UI, and fully type-safe.
+> Headless React components for declarative conditional rendering, pattern matching, and switch-style rendering. SSR-friendly, zero UI, fully type-safe.
 
-**Important notes for agents:**
-- All components are logic-only with no built-in styling
-- Components are tree-shakable and have minimal dependencies
-- Full TypeScript support with comprehensive type definitions
-- SSR/SSR-friendly with no runtime overhead
-- Each component supports multiple rendering patterns (function, component config, etc.)
-- Comprehensive examples provided for each component
+Important notes for agents:
+
+- 单包仓库，构建链是 rslib + Rspress + Rstest；文档站根目录是 `__sites__`，`docs/` 只放协作文档。
+- 组件是纯逻辑，不产出包装 DOM、不带样式、不引入 CSS 产物。
+- props 的中文 JSDoc（默认值用 `@default`）会被 `@rspress/plugin-api-docgen` 抽成 API 表格。
+- 测试使用 `@rstest/core`，`__tests__/rstest.setup.ts` 里有显式 `afterEach(cleanup)`，不要删除。
+- 开发期告警只在 `src/shared/env.ts` 的 `isDev` 下生效，生产构建应剔除。
 
 ## Components
 
 ### RenderIf
-Conditional rendering component supporting if/else patterns with automatic warning for invalid usage.
 
-**Features:**
-- Single child: render when true, nothing when false
-- Two children: if/else pattern
-- Accepts any type for `when` prop, automatically wrapped with `Boolean()` for evaluation
-- Development warnings for invalid children count
-- Zero runtime overhead in production
+条件渲染：1 个子节点为真时渲染；2 个子节点分别为真 / 假分支。`when` 接受任意类型，按 `Boolean(when)` 判定。
 
-**Usage:**
 ```tsx
-// Boolean
 <RenderIf when={isLoggedIn}>
   <Dashboard />
   <Login />
 </RenderIf>
-
-// Number (0 is falsy, others are truthy)
-<RenderIf when={itemCount}>
-  <ItemList />
-</RenderIf>
-
-// String (empty string is falsy, others are truthy)
-<RenderIf when={errorMessage}>
-  <ErrorDisplay />
-</RenderIf>
-
-// Object/Array (null/undefined are falsy, others are truthy)
-<RenderIf when={user}>
-  <UserProfile />
-</RenderIf>
 ```
 
-**Props:**
-- `when`: unknown - Condition to determine which child to render (wrapped with `Boolean()`)
-- `children`: ReactNode - Children (1-2 elements)
+- `when: unknown` — 渲染条件
+- `children: ReactNode` — 1 或 2 个子节点
 
 ### RenderMatch
-Pattern matching component that renders the child matching the given value.
 
-**Features:**
-- Match single values to children
-- Match multiple values to the child (array syntax)
-- Development warnings for unmatched values
-- Useful for status-based rendering
+模式匹配：`value` 在 `items` 中查找命中位置，渲染对应位置的子节点。数组项可让多个值共享一个子节点。
 
-**Usage:**
 ```tsx
-// Basic matching
-<RenderMatch value="success" items={['pending', 'success', 'error']}>
-  <PendingState />
-  <SuccessState />
-  <ErrorState />
-</RenderMatch>
-
-// Multiple values per child
 <RenderMatch
   value="processing"
   items={[['pending', 'processing'], 'completed', ['failed', 'error']]}
@@ -79,137 +41,59 @@ Pattern matching component that renders the child matching the given value.
 </RenderMatch>
 ```
 
-**Props:**
-- `value`: T - The value to match against items
-- `items`: readonly MatchValue[] - List of match values
-- `children`: ReactNode - Children corresponding to items
-
-**Type:**
-```typescript
-type MatchValue = string | readonly string[];
-```
+- `value: T` — 当前值
+- `items: readonly MatchValue[]`，`MatchValue = string | readonly string[]`
+- `children: ReactNode` — 按命中位置对应的子节点
 
 ### RenderSwitch
-Switch-style conditional rendering with multiple conditions, fallback support, and optional multi-match mode.
 
-**Features:**
-- Multiple case conditions
-- By default (multiple=false), only first matching case wins
-- When multiple=true, renders all matching children
-- Optional fallback for no matches
-- Development warnings for cases/children mismatch
+多条件切换：默认只渲染第一个命中；`multiple` 为真时渲染全部命中；无命中时渲染 `fallback`。
 
-**Usage:**
 ```tsx
-// Basic usage - render only first match
-<RenderSwitch cases={[isLoading, isError, isSuccess]}>
-  <LoadingSpinner />
-  <ErrorDisplay />
-  <SuccessMessage />
-</RenderSwitch>
-// Only renders the first matching child
-
-// With multiple - render all matches
-<RenderSwitch cases={[hasRead, hasWrite, hasDelete]} multiple>
-  <ReadPermission />
-  <WritePermission />
-  <DeletePermission />
-</RenderSwitch>
-// If hasRead=true, hasWrite=true, hasDelete=false,
-// renders both ReadPermission and WritePermission
-
-// With fallback
-<RenderSwitch
-  cases={[isAdmin, isModerator]}
-  fallback={<AccessDenied />}
->
+<RenderSwitch cases={[isAdmin, isModerator]} fallback={<AccessDenied />}>
   <AdminPanel />
   <ModeratorPanel />
 </RenderSwitch>
 ```
 
-**Props:**
-- `cases`: readonly boolean[] - Array of boolean conditions
-- `children`: ReactNode - Children corresponding to cases
-- `fallback?`: ReactNode - Fallback content when no cases match
-- `multiple?`: boolean - When true, render all matches; when false, only first match (default: false)
+- `cases: readonly boolean[]` — 与子节点按位置对应的条件
+- `children: ReactNode` — 条件对应的子节点
+- `fallback?: ReactNode` — 默认 `null`
+- `multiple?: boolean` — 默认 `false`
 
 ## Project Structure
 
-```
-packages/lib/src/
-├── render-if/
-│   ├── index.tsx
-│   └── render-if.type.ts
-├── render-match/
-│   ├── index.tsx
-│   ├── render-match.type.ts
-│   └── render-match.utils.ts
-├── render-switch/
-│   ├── index.tsx
-│   ├── render-switch.type.ts
-│   └── render-switch.utils.ts
-├── shared/
-│   └── env.ts
-├── main.tsx
-├── global.d.ts
-└── style.scss
+```text
+src/
+├── index.tsx
+├── render-if/{index.tsx,render-if.type.ts}
+├── render-match/{index.tsx,render-match.type.ts,render-match.utils.ts}
+├── render-switch/{index.tsx,render-switch.type.ts,render-switch.utils.ts}
+└── shared/env.ts
+__tests__/        rstest 用例
+__sites__/        Rspress 文档站与 demo
+scripts/stamp.mjs 文档站构建戳（PWA 更新提示依赖它）
 ```
 
-## Development Guidelines
+## Commands
 
-### Code Style
-- Use separate files for types, utils, and components
-- English comments and JSDoc
-- Type-safe implementations with TypeScript
-- Environment-aware warnings (development only)
-
-### File Organization
-- `index.tsx` - Main component implementation
-- `*.type.ts` - Type definitions
-- `*.utils.ts` - Utility functions
-- `components/` - Example sub-components
-
-### Adding New Components
-1. Create component directory under `packages/lib/src/`
-2. Follow the structure: types, utils, component
-3. Add exports to `packages/lib/src/main.tsx`
-4. Create examples in `packages/example/src/examples/[component-name]/`
-5. Update `app.tsx` with new tab
-
-### Examples Structure
-```
-examples/
-└── [component-name]/
-    ├── index.tsx
-    ├── components/
-    │   ├── Example1.tsx
-    │   ├── Example2.tsx
-    │   └── ...
-    └── data.ts (if needed)
-```
+- `pnpm dev` — 文档站开发服务器，端口 4321
+- `pnpm test` / `pnpm test:watch` — Rstest
+- `pnpm typecheck` — 类型检查
+- `pnpm build` — rslib 构建到 `dist/`
+- `pnpm docs:build` — 静态文档站到 `doc_build/`，注入构建戳
+- `pnpm docs:preview` — 预览文档站产物
+- `pnpm release` — release-it 发版
 
 ## Installation
 
 ```bash
-npm install @jswork/react-render-controls
+pnpm add @jswork/react-render-controls
 ```
 
-## TypeScript Support
+## Docs
 
-All components are fully typed. Import types as needed:
-
-```typescript
-import {
-  RenderIf,
-  RenderIfProps,
-  RenderMatch,
-  RenderMatchProps,
-  RenderSwitch,
-  RenderSwitchProps
-} from '@jswork/react-render-controls';
-```
-
-## License
-
-MIT
+- 文档站：https://afeiship.github.io/react-render-controls/
+- Rslib: https://rslib.rs/llms.txt
+- Rspress: https://rspress.rs/llms.txt
+- Rstest: https://rstest.rs/llms.txt

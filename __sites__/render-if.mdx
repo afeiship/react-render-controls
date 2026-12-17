@@ -1,0 +1,157 @@
+# RenderIf
+
+按 `when` 的真假在子节点之间选择。`when` 接受任意类型，内部按 `Boolean(when)` 判定。
+
+- 1 个子节点：为真时渲染，为假时返回 `null`
+- 2 个子节点：第一个是真分支，第二个是假分支（if/else）
+
+## 单子节点：显示 / 隐藏
+
+```jsx preview
+import { useState } from 'react';
+import { RenderIf } from '@jswork/react-render-controls';
+
+export default () => {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <button
+        type="button"
+        className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
+        onClick={() => setVisible(!visible)}
+      >
+        切换显示状态
+      </button>
+
+      <div className="mt-3">
+        <RenderIf when={visible}>
+          <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+            条件为真，内容出现
+          </div>
+        </RenderIf>
+      </div>
+    </div>
+  );
+};
+```
+
+## 双子节点：if / else
+
+```jsx preview
+import { useState } from 'react';
+import { RenderIf } from '@jswork/react-render-controls';
+
+export default () => {
+  const [granted, setGranted] = useState(false);
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <button
+        type="button"
+        className="rounded-lg bg-purple-600 px-3 py-2 text-sm font-medium text-white hover:bg-purple-700"
+        onClick={() => setGranted(!granted)}
+      >
+        切换权限：{granted ? '已授权' : '未授权'}
+      </button>
+
+      <div className="mt-3">
+        <RenderIf when={granted}>
+          <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">
+            已授权：可以查看这个区域
+          </div>
+          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            未授权：请先申请权限
+          </div>
+        </RenderIf>
+      </div>
+    </div>
+  );
+};
+```
+
+## 真假值约定
+
+`when` 不做严格布尔判断，而是包一层 `Boolean()`：
+
+| 值 | 判定 |
+| --- | --- |
+| `true`、非空字符串、非零数字、对象、数组 | 真 |
+| `false`、`0`、`''`、`null`、`undefined` | 假 |
+
+所以可以直接传 `count`、`message`、`user` 这类值，不必每次写 `!!value`。
+
+## 组合多个条件
+
+组件本身只接一个 `when`，多个条件用 `&&` / `||` 组合即可。下面示例中，抽屉只有在「已打开 + 有行数据 + 有列配置」时才渲染。
+
+```jsx preview
+import { useState } from 'react';
+import { RenderIf } from '@jswork/react-render-controls';
+
+const rows = [
+  { id: 1, name: 'Alice', role: 'Admin' },
+  { id: 2, name: 'Bob', role: 'User' },
+];
+
+export default () => {
+  const [open, setOpen] = useState(false);
+  const [row, setRow] = useState(null);
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="overflow-hidden rounded-lg border border-slate-200">
+        {rows.map((item) => (
+          <div
+            key={item.id}
+            className="flex items-center justify-between border-b border-slate-100 px-3 py-2 text-sm last:border-b-0"
+          >
+            <span className="text-slate-700">
+              {item.name} · {item.role}
+            </span>
+            <button
+              type="button"
+              className="rounded bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100"
+              onClick={() => {
+                setRow(item);
+                setOpen(true);
+              }}
+            >
+              查看
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <RenderIf when={open && row}>
+        <div className="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-semibold text-blue-900">详情</span>
+            <button
+              type="button"
+              className="text-xs text-blue-600"
+              onClick={() => {
+                setOpen(false);
+                setRow(null);
+              }}
+            >
+              关闭
+            </button>
+          </div>
+          <p className="mt-2 font-mono text-xs text-blue-700">
+            {row ? `${row.name} / ${row.role}` : ''}
+          </p>
+        </div>
+      </RenderIf>
+    </div>
+  );
+};
+```
+
+:::warning
+传入超过 2 个子节点时，开发环境下会打印告警，并且只使用前 2 个。需要渲染多个分支时请改用 `RenderSwitch`。
+:::
+
+## API
+
+<API moduleName="RenderIf" />

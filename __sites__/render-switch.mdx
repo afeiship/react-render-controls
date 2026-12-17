@@ -1,0 +1,243 @@
+# RenderSwitch
+
+按 `cases` 中的布尔条件渲染对应位置的子节点。默认只渲染**第一个**命中的子节点；设置 `multiple` 后渲染**所有**命中的子节点；没有命中时渲染 `fallback`。
+
+## 基础用法：只取第一个命中
+
+```jsx preview
+import { useState } from 'react';
+import { RenderSwitch } from '@jswork/react-render-controls';
+
+const states = ['idle', 'loading', 'success', 'error'];
+
+export default () => {
+  const [state, setState] = useState('idle');
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="mb-4 flex flex-wrap gap-2">
+        {states.map((item) => (
+          <button
+            key={item}
+            type="button"
+            className={
+              state === item
+                ? 'rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white'
+                : 'rounded-lg bg-slate-100 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200'
+            }
+            onClick={() => setState(item)}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
+      <RenderSwitch cases={states.map((item) => state === item)}>
+        <div className="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-600">空闲</div>
+        <div className="rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-700">加载中…</div>
+        <div className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">成功</div>
+        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">失败</div>
+      </RenderSwitch>
+    </div>
+  );
+};
+```
+
+## multiple：渲染所有命中
+
+权限面板是典型场景：一个人可以同时拥有多项权限。勾选「全部命中」可以看到默认模式与 `multiple` 的区别。
+
+```jsx preview
+import { useState } from 'react';
+import { RenderSwitch } from '@jswork/react-render-controls';
+
+const permissions = ['admin', 'delete', 'write', 'read'];
+
+export default () => {
+  const [selected, setSelected] = useState(['read', 'write']);
+  const [multiple, setMultiple] = useState(true);
+
+  const toggle = (item) =>
+    setSelected((prev) =>
+      prev.includes(item) ? prev.filter((p) => p !== item) : [...prev, item],
+    );
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="mb-3 flex flex-wrap gap-2">
+        {permissions.map((item) => (
+          <button
+            key={item}
+            type="button"
+            className={
+              selected.includes(item)
+                ? 'rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white'
+                : 'rounded-lg bg-slate-100 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200'
+            }
+            onClick={() => toggle(item)}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
+      <label className="mb-4 flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+        <input
+          type="checkbox"
+          checked={multiple}
+          className="h-4 w-4"
+          onChange={(event) => setMultiple(event.target.checked)}
+        />
+        渲染全部命中（multiple）
+      </label>
+
+      <RenderSwitch
+        cases={permissions.map((item) => selected.includes(item))}
+        multiple={multiple}
+        fallback={
+          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            未选择任何权限
+          </div>
+        }
+      >
+        <div className="mb-2 rounded-l-lg border-l-4 border-red-500 bg-red-50 px-4 py-3 text-sm text-red-800">
+          管理员入口
+        </div>
+        <div className="mb-2 rounded-l-lg border-l-4 border-orange-500 bg-orange-50 px-4 py-3 text-sm text-orange-800">
+          删除权限
+        </div>
+        <div className="mb-2 rounded-l-lg border-l-4 border-blue-500 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+          编辑权限
+        </div>
+        <div className="rounded-l-lg border-l-4 border-green-500 bg-green-50 px-4 py-3 text-sm text-green-800">
+          只读权限
+        </div>
+      </RenderSwitch>
+    </div>
+  );
+};
+```
+
+## fallback：无命中时的兜底
+
+```jsx preview
+import { useState } from 'react';
+import { RenderSwitch } from '@jswork/react-render-controls';
+
+const roles = ['admin', 'moderator', 'user', 'guest'];
+
+export default () => {
+  const [role, setRole] = useState('guest');
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="mb-4 flex flex-wrap gap-2">
+        {roles.map((item) => (
+          <button
+            key={item}
+            type="button"
+            className={
+              role === item
+                ? 'rounded-lg bg-purple-600 px-3 py-1.5 text-sm font-medium text-white'
+                : 'rounded-lg bg-slate-100 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200'
+            }
+            onClick={() => setRole(item)}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
+      <RenderSwitch
+        cases={[role === 'admin', role === 'moderator']}
+        fallback={
+          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            当前身份 {role}，无权访问管理区域
+          </div>
+        }
+      >
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+          管理员面板
+        </div>
+        <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-800">
+          审核面板
+        </div>
+      </RenderSwitch>
+    </div>
+  );
+};
+```
+
+## 实际场景：数据请求
+
+请求状态天然互斥，把 `loading`、`success`、`error` 写成 `cases` 即可，空闲状态交给 `fallback`。
+
+```jsx preview
+import { useState } from 'react';
+import { RenderSwitch } from '@jswork/react-render-controls';
+
+export default () => {
+  const [status, setStatus] = useState('idle');
+
+  const fetch = (result) => {
+    setStatus('loading');
+    setTimeout(() => setStatus(result), 1200);
+  };
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="mb-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          className="rounded-lg bg-green-600 px-3 py-2 text-sm font-medium text-white hover:bg-green-700"
+          onClick={() => fetch('success')}
+        >
+          模拟成功
+        </button>
+        <button
+          type="button"
+          className="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700"
+          onClick={() => fetch('error')}
+        >
+          模拟失败
+        </button>
+        <button
+          type="button"
+          className="rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-600 hover:bg-slate-200"
+          onClick={() => setStatus('idle')}
+        >
+          重置
+        </button>
+      </div>
+
+      <RenderSwitch
+        cases={[status === 'loading', status === 'success', status === 'error']}
+        fallback={
+          <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
+            点击按钮开始模拟请求
+          </div>
+        }
+      >
+        <div className="flex items-center gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
+          请求中…
+        </div>
+        <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+          数据加载成功
+        </div>
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          请求失败，请重试
+        </div>
+      </RenderSwitch>
+    </div>
+  );
+};
+```
+
+:::warning
+开发环境下，如果 `cases` 数量多于子节点数量，会打印告警并忽略多余的 `cases`。
+:::
+
+## API
+
+<API moduleName="RenderSwitch" />
